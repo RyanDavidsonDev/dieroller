@@ -1,10 +1,12 @@
 import {generateNumbers} from "./TrueRandom";
 
-export enum SortTypes {
-    None = "None",
-    Ascending = "Ascending",
-    Descending = "Descending"
-}
+export const SortTypes = {
+    None: "None",
+    Ascending: "Ascending",
+    Descending: "Descending",
+} as const
+
+export type SortTypes = typeof SortTypes[keyof typeof SortTypes];
 
 export class RollResults {
 

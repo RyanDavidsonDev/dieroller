@@ -24,6 +24,9 @@ async function submitRequest(url:string):Promise<number[]> {
 // refactor my API calls in the future? not sure.
 
 function procedurallyGenerateRandomNumbers(min:number, max:number, count:number): number[]{
+    if(min != 0){
+        throw new Error("procedurallyGenerateRandomNumbers() was called with min = 0. this functionality is not (yet) supported")
+    }
     console.warn("warning, the true random number generation failed, using more procedurally random numbers as a fallback")
     const numbers : number[] = [];
     for(let i=0; i<count; i++){
@@ -32,6 +35,8 @@ function procedurallyGenerateRandomNumbers(min:number, max:number, count:number)
         numbers.push(rand);
     }
     return numbers;
+
+
 }
 
 export async function generateNumbers(min:number, max:number, count:number) {
