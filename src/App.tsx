@@ -39,7 +39,7 @@ function App() {
                     <div className="divider">
                         <a
                             className="App-link"
-                            href={`${import.meta.env.PUBLIC_URL}/credits.html`}
+                            href={`${process.env.PUBLIC_URL}/credits.html`}
                             target="_blank"
                             rel="noopener noreferrer"
                         >Credits
