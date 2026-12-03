@@ -1,4 +1,4 @@
-import React, {type ChangeEvent, JSX, useState} from 'react';
+import React, {type ChangeEvent, type JSX, useState} from 'react';
 import './App.css';
 import {rollDice, RollResults, StringifyPool} from "./DiceLogic";
 // import {Interface} from "node:readline";
@@ -120,16 +120,22 @@ function App() {
         if (results.resultsMap.size === 1) {
 
 
-            if(results.resultsMap.keys().next().value == undefined){
-                let currentSideType: number = results.resultsMap.keys().next().value;
-            } else {
-                throw new Error("[results.resultsMap.keys().next().value] was undefined");
+            // if(results.resultsMap.keys().next().value == undefined){
+            // } else {
+            //     throw new Error("[results.resultsMap.keys().next().value] was undefined");
+            // }
+            let currentSideType: number | undefined = results.resultsMap.keys().next().value;
+            if (currentSideType === undefined) { //newly added
+                throw new Error("roll pool of current side types is invalid");
             }
 
 
             console.log("cst is" + currentSideType)
             let rollPoolOfCurrentSideType = results.resultsMap.get(currentSideType);
-            const resultAsNum = results.resultsMap.values().next().value
+            const resultAsNum = results.resultsMap.values().next().value?.[0]
+            if(resultAsNum === undefined) { //newly added
+                throw new Error("resultAsNum is undefined");
+            }
             if (rollPoolOfCurrentSideType === undefined) {
                 throw new Error("roll pool of current side types is invalid");
             }
@@ -218,7 +224,7 @@ function App() {
             // I guess one really simple method would be to just chain the current presentation method? But
             // I'm not even fully satisfied with that, and ideally I'd like to set up a table of some sort.
             // having different rows for each die type and so on. IDK, there's a lot of options there.
-            // but I'm trying to avoid rabbit holes cause I want to submit to VVD as soon as possible
+            // but I'm trying to avoid rabbit holes because I want to submit to VVD as soon as possible
             // since I don't know how long the application will be up.
             // All that to say, VVD if you're reading this, here's some proof I also know how to manage
             // production timelines and limit scope creep.
@@ -285,22 +291,22 @@ async function rollAgain({results, onResultsCalculated} : {results:RollResults, 
         throw new Error("roll results is empty");
     } else {
 
-        if(results.resultsMap.keys().next().value == undefined){
-            const sides:number =results.resultsMap.keys().next().value;
-        } else {
-            throw new Error("[results.resultsMap.keys().next().value] was undefined");
-        }
-
-        if(results.resultsMap.get(results.resultsMap.keys().next().value == undefined)){
-            const prevRolls: number = results.resultsMap.get(results.resultsMap.keys().next().value);
-        } else {
-            throw new Error("[results.resultsMap.get(results.resultsMap.keys().next().value] was undefined");
-        }
-
+        const sides:number | undefined= results.resultsMap.keys().next().value;
+        // if(results.resultsMap.keys().next().value == undefined){
+        //     throw new Error("[results.resultsMap.keys().next().value] was undefined");
+        // }
+        // } else {
 
         if(sides === undefined){
             throw new Error("first element of rollResults (sides) is empty");
         }
+        const prevRolls: number[] |undefined= results.resultsMap.get(sides);
+        // if(results.resultsMap.get(results.resultsMap.keys().next().value == undefined)){
+        // } else {
+        //     throw new Error("[results.resultsMap.get(results.resultsMap.keys().next().value] was undefined");
+        // }
+
+
         if(prevRolls=== undefined){
             throw new Error("first element of rollResults (sides) is empty");
         }
