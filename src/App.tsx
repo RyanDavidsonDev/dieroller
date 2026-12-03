@@ -1,4 +1,4 @@
-import React, {ChangeEvent, JSX, useState} from 'react';
+import React, {type ChangeEvent, JSX, useState} from 'react';
 import './App.css';
 import {rollDice, RollResults, StringifyPool} from "./DiceLogic";
 // import {Interface} from "node:readline";
@@ -119,7 +119,14 @@ function App() {
         //we only rolled one type of die
         if (results.resultsMap.size === 1) {
 
-            let currentSideType: number = results.resultsMap.keys().next().value;
+
+            if(results.resultsMap.keys().next().value == undefined){
+                let currentSideType: number = results.resultsMap.keys().next().value;
+            } else {
+                throw new Error("[results.resultsMap.keys().next().value] was undefined");
+            }
+
+
             console.log("cst is" + currentSideType)
             let rollPoolOfCurrentSideType = results.resultsMap.get(currentSideType);
             const resultAsNum = results.resultsMap.values().next().value
@@ -268,6 +275,8 @@ interface DiceRowProps{
     onResultsCalculated: Function;
     message?:string;
     buttonText?:string;
+
+
 }
 
 
@@ -275,8 +284,19 @@ async function rollAgain({results, onResultsCalculated} : {results:RollResults, 
     if(results.resultsMap.size === 0) {
         throw new Error("roll results is empty");
     } else {
-        const sides:number =results.resultsMap.keys().next().value;
-        const prevRolls =results.resultsMap.get(results.resultsMap.keys().next().value)
+
+        if(results.resultsMap.keys().next().value == undefined){
+            const sides:number =results.resultsMap.keys().next().value;
+        } else {
+            throw new Error("[results.resultsMap.keys().next().value] was undefined");
+        }
+
+        if(results.resultsMap.get(results.resultsMap.keys().next().value == undefined)){
+            const prevRolls: number = results.resultsMap.get(results.resultsMap.keys().next().value);
+        } else {
+            throw new Error("[results.resultsMap.get(results.resultsMap.keys().next().value] was undefined");
+        }
+
 
         if(sides === undefined){
             throw new Error("first element of rollResults (sides) is empty");
