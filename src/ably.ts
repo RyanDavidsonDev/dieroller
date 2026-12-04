@@ -11,6 +11,6 @@ const pubsubDeviceClient = createClient({
     clientId: 'my-first-client',
 });
 
-const chatClient:  = createChatClient(pubsubDeviceClient, {
+const chatClient = createChatClient(pubsubDeviceClient, {
     logLevel: LogLevel.Info,
 });

@@ -1,16 +1,46 @@
 import React, {type ChangeEvent, type JSX, useState} from 'react';
 import './App.css';
 import {rollDice, RollResults, StringifyPool} from "./DiceLogic";
+import {ChannelProvider} from "@ably/pubsub-device/react"
+import {ConnectionState} from "./ConnectionState";
+import {Messages} from './Messages';
+import { useChannel } from '@ably/pubsub-device/react';
 // import {Interface} from "node:readline";
 
-//#region visuals
 
-//##region App
+//#region App
 function App() {
+    // const prevHistory = history.slice(1).map(value =>{return value})
+    const placeHolderRoomName: string = "PlaceHolderRoomName"
+
+    return (
+        <>
+            <ChannelProvider channelName={"PlaceHolderRoomName"}>
+                <AppContents roomName={"PlaceHolderRoomName"} />
+            </ChannelProvider>
+        </>
+    );
+
+
+//#endregion
+}
+
+//#region AppContents
+function AppContents(roomName:string){
+
     const [results, setResults] = useState<RollResults>();
     const [history, setHistory] = useState<RollResults[]>([]);
     const [showHistory, setShowHistory] = useState<boolean>(true);
-    // const prevHistory = history.slice(1).map(value =>{return value})
+
+    // useChannel(roomName, (message) =>{
+    //     setMessages((prevMessages) => [...prevMessages, message]);
+    // });
+
+    //placeholder name - my-first-channel
+    const {publish} = useChannel(roomName, (message)=>{
+        setMessage((prevMessages) => [...prevMessages, message]);
+    });
+
 
     function updateResults(newResults: RollResults) {
         console.log("received roll, old results were " + results + " new is " +newResults);
@@ -18,6 +48,13 @@ function App() {
             setResults(newResults)
             // const newElement = ResultToElement({results:newResults})
             setHistory( [newResults, ...history])
+            console.log("passed", roomName)
+
+            //why does it need to string?
+            publish(roomName.toString(), "You rolled").catch((err) => {
+                console.error("error publishing message: ", err);
+            });
+
 
         } else {
             throw new Error("newResult was undefined");
@@ -25,8 +62,27 @@ function App() {
     }
 
 
-    return (
+
+    return(
         <>
+            <div className='flex flex-col w-[900px] h-full border-1 border-blue-500 rounded-lg overflow-hidden mx-auto font-sans'>
+                <div className='flex flex-row w-full rounded-lg overflow-hidden mx-auto font-sans'>
+                    <div className='flex-1 bg-gray-100 text-center p-4'>
+                        <h2 className='text-lg font-semibold text-blue-500'>
+                            Ably Pub/Sub React
+                        </h2>
+                        <ConnectionState/>
+                    </div>
+                </div>
+
+                <div className='flex flex-1 flex-row justify-evenly'>
+                    <div className='flex flex-col bg-white w-3/4 rounded-lg overflow-hidden mx-auto font-sans'>
+                        <Messages />
+                    </div>
+                </div>
+            </div>
+
+
             <div className="App">
                 <div className="header">
                     <header className="header__title">
@@ -85,26 +141,27 @@ function App() {
                     </div>
 
 
-                        <div className="Results">
-                            {/*history*/}
-                            <ResultToElement results={history[0]}></ResultToElement>
+                    <div className="Results">
+                        {/*history*/}
+                        <ResultToElement results={history[0]}></ResultToElement>
 
-                            {/*<ResultsToElement results={results}></ResultsToElement>*/}
-                            <div className="divider">
-                                <button className="showHistory" onClick={() =>{
-                                    setShowHistory(!showHistory)}}>
-                                    {showHistory? "Hide History" : "Show History"}
-                                </button>
-                            </div>
-                            <RenderHistory></RenderHistory>
+                        {/*<ResultsToElement results={results}></ResultsToElement>*/}
+                        <div className="divider">
+                            <button className="showHistory" onClick={() =>{
+                                setShowHistory(!showHistory)}}>
+                                {showHistory? "Hide History" : "Show History"}
+                            </button>
                         </div>
+                        <RenderHistory></RenderHistory>
+                    </div>
 
                 </div>
             </div>
         </>
-    );
-//##endregion
-//## region DisplayResults
+    )
+//#endRegion
+
+//#region DisplayResults
     function ResultToElement({results} : {results: RollResults}): (JSX.Element){
         if (results === undefined || results?.resultsMap == null) {
             return <></>
@@ -144,7 +201,7 @@ function App() {
 
                 //###region OneDie
             } else if (rollPoolOfCurrentSideType.length === 1) {
-            //we only rolled one singular die, so this will be the absolute simplest possible display
+                //we only rolled one singular die, so this will be the absolute simplest possible display
                 const isCoin:boolean = currentSideType === 2
 
                 ret =
@@ -159,7 +216,7 @@ function App() {
                             className="Results-largeText">
                             {(isCoin?
                                 (resultAsNum ===1? "Heads": "Tails")
-                            :resultAsNum )}
+                                :resultAsNum )}
                         </header>
                     </div>
                 //###endregion
@@ -272,7 +329,7 @@ function App() {
         </div>
     }
 
-    //##endregion
+//#endregion
 }
 
 interface DiceRowProps{
