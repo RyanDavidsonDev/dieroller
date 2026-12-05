@@ -3,7 +3,7 @@ import './App.css';
 import {rollDice, RollResults, StringifyPool} from "./DiceLogic";
 import {ChannelProvider} from "@ably/pubsub-device/react"
 import {ConnectionState} from "./ConnectionState";
-import {Messages} from './Messages';
+import {LogEntries} from './LogEntries.tsx';
 import { useChannel } from '@ably/pubsub-device/react';
 // import {Interface} from "node:readline";
 
@@ -15,8 +15,8 @@ function App() {
 
     return (
         <>
-            <ChannelProvider channelName={"PlaceHolderRoomName"}>
-                <AppContents roomName={"PlaceHolderRoomName"} />
+            <ChannelProvider channelName={placeHolderRoomName}>
+                <AppContents roomName={placeHolderRoomName} />
             </ChannelProvider>
         </>
     );
@@ -26,7 +26,7 @@ function App() {
 }
 
 //#region AppContents
-function AppContents(roomName:string){
+function AppContents({roomName}:{roomName: string}){
 
     const [results, setResults] = useState<RollResults>();
     const [history, setHistory] = useState<RollResults[]>([]);
@@ -36,11 +36,7 @@ function AppContents(roomName:string){
     //     setMessages((prevMessages) => [...prevMessages, message]);
     // });
 
-    //placeholder name - my-first-channel
-    const {publish} = useChannel(roomName, (message)=>{
-        setMessage((prevMessages) => [...prevMessages, message]);
-    });
-
+    const {publish} = useChannel(roomName);
 
     function updateResults(newResults: RollResults) {
         console.log("received roll, old results were " + results + " new is " +newResults);
@@ -50,10 +46,10 @@ function AppContents(roomName:string){
             setHistory( [newResults, ...history])
             console.log("passed", roomName)
 
-            //why does it need to string?
-            publish(roomName.toString(), "You rolled").catch((err) => {
+            publish("hello world", "hello world").catch((err) => {
                 console.error("error publishing message: ", err);
             });
+
 
 
         } else {
@@ -77,7 +73,7 @@ function AppContents(roomName:string){
 
                 <div className='flex flex-1 flex-row justify-evenly'>
                     <div className='flex flex-col bg-white w-3/4 rounded-lg overflow-hidden mx-auto font-sans'>
-                        <Messages />
+                        <LogEntries roomName={roomName} />
                     </div>
                 </div>
             </div>
@@ -187,7 +183,7 @@ function AppContents(roomName:string){
             }
 
 
-            console.log("cst is" + currentSideType)
+            console.log("csty is" + currentSideType)
             let rollPoolOfCurrentSideType = results.resultsMap.get(currentSideType);
             const resultAsNum = results.resultsMap.values().next().value?.[0]
             if(resultAsNum === undefined) { //newly added
